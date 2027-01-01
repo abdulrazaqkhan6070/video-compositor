@@ -1,0 +1,7 @@
+{
+  "shots": [
+    {"id": "shot1", "video": "assets/shot1.mp4", "audio": "assets/shot1.wav", "caption": "Brush your teeth twice a day"},
+    {"id": "shot2", "video": "assets/shot2.mp4", "audio": "assets/shot2.wav", "caption": "Clean between your teeth daily"},
+    {"id": "shot3", "video": "assets/shot3.mp4", "audio": "assets/shot3.wav", "caption": "Visit your dentist regularly"}
+  ]
+}
