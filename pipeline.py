@@ -27,18 +27,23 @@ def stamp(seconds):
 
 def make_part(number, shot):
     video, audio = shot["video"], shot["audio"]
-    length = max(duration(video), duration(audio))
+    if Path(video).suffix.lower() in (".png", ".jpg", ".jpeg"):
+        # A still image stays on screen as long as its narration
+        source = ["-loop", "1", "-framerate", "30", "-i", video]
+        length = duration(audio)
+    else:
+        source = ["-i", video]
+        length = max(duration(video), duration(audio))
     part = OUTPUT / f"part{number}.mov"
     filters = (
         "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,"
         "pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,"
         f"tpad=stop_mode=clone:stop_duration={length}[v];[1:a]apad[a]")
-    run("ffmpeg", "-y", "-i", video, "-i", audio, "-filter_complex", filters,
+    run("ffmpeg", "-y", *source, "-i", audio, "-filter_complex", filters,
         "-map", "[v]", "-map", "[a]", "-t", str(length),
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
         "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(part))
-    return part
-
+    return part    
 
 def measure(path):
     log = run("ffmpeg", "-hide_banner", "-i", str(path), "-vn", "-af",
